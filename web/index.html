@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuliahRepo Informatika</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebarToggle" class="icon-btn mobile-only" aria-label="Buka navigasi">&#9776;</button>
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-dot"></span>
+        <strong>KuliahRepo</strong>
+        <span class="brand-tag">Informatika</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Menu utama">
+        <button class="nav-tab active" data-view="materials">Materi</button>
+        <button class="nav-tab" data-view="leaderboard">Leaderboard</button>
+      </nav>
+    </div>
+
+    <div class="topbar-center">
+      <input
+        id="searchInput"
+        type="search"
+        class="search-input"
+        placeholder="Cari judul materi, mata kuliah, atau topik (mis. Virtual LAN)..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="topbar-right">
+      <button id="openUploadBtn" class="btn btn-primary">+ Upload</button>
+      <div id="authArea" class="auth-area"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Tree Materi</span>
+        <button id="addCourseBtn" class="btn btn-ghost btn-xs hidden" title="Tambah Mata Kuliah">+ Matkul</button>
+      </div>
+      <div id="treeContainer" class="tree-container"></div>
+    </aside>
+
+    <main class="main-content">
+      <!-- VIEW: MATERI -->
+      <section id="materialsView" class="view">
+        <div class="toolbar">
+          <div id="breadcrumb" class="breadcrumb">Informatika</div>
+          <div class="toolbar-actions">
+            <select id="categoryFilter" class="select-input" aria-label="Filter jenis materi">
+              <option value="">Semua Jenis</option>
+              <option value="Slide">Slide</option>
+              <option value="Catatan">Catatan</option>
+              <option value="Modul / Latihan">Modul / Latihan</option>
+              <option value="Kode / Lab">Kode / Lab</option>
+              <option value="Referensi">Referensi</option>
+            </select>
+            <span id="materialCount" class="count-pill">0 materi</span>
+          </div>
+        </div>
+        <div id="materialsList" class="materials-grid"></div>
+      </section>
+
+      <!-- VIEW: LEADERBOARD -->
+      <section id="leaderboardView" class="view hidden">
+        <div class="toolbar">
+          <div class="breadcrumb">Leaderboard &rsaquo; <span id="lbScopeLabel">Informatika</span></div>
+          <div class="toolbar-actions">
+            <select id="lbCourseFilter" class="select-input" aria-label="Filter mata kuliah leaderboard">
+              <option value="">Semua Mata Kuliah</option>
+            </select>
+            <select id="lbTopicFilter" class="select-input" aria-label="Filter topik leaderboard" disabled>
+              <option value="">Semua Topik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="leaderboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Peringkat Kontributor</h2>
+              <span class="muted">Upload &times;10 &middot; Upvote &times;2 &middot; Unduhan &times;1</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Kontributor</th>
+                    <th class="num">Upload</th>
+                    <th class="num">Upvote</th>
+                    <th class="num">Unduhan</th>
+                    <th class="num">Poin</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Topik Teraktif</h2>
+            </div>
+            <div id="topTopicsList" class="top-topics-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: UPLOAD MATERI -->
+  <div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-backdrop" data-close="uploadModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="uploadModalTitle">Upload Materi Informatika</h3>
+        <button class="icon-btn" data-close="uploadModal">&times;</button>
+      </div>
+      <form id="uploadForm" class="form">
+        <div class="form-row">
+          <label for="uploadCourse">Mata Kuliah</label>
+          <select id="uploadCourse" name="course_id" required></select>
+        </div>
+
+        <div class="form-row">
+          <div class="label-between">
+            <label for="uploadTopic">Topik</label>
+            <button type="button" id="toggleNewTopicBtn" class="link-btn">+ Topik baru</button>
+          </div>
+          <select id="uploadTopic" name="topic_id"></select>
+          <input
+            id="uploadNewTopic"
+            name="new_topic_name"
+            type="text"
+            class="hidden"
+            placeholder="Ketik topik spesifik, mis. Virtual LAN"
+          />
+        </div>
+
+        <div class="form-row">
+          <label for="uploadTitle">Judul Materi</label>
+          <input id="uploadTitle" name="title" type="text" required placeholder="Contoh: Ringkasan Konfigurasi VLAN 802.1Q" />
+        </div>
+
+        <div class="form-row">
+          <label for="uploadCategory">Jenis Materi</label>
+          <select id="uploadCategory" name="category">
+            <option value="Catatan">Catatan</option>
+            <option value="Slide">Slide</option>
+            <option value="Modul / Latihan">Modul / Latihan</option>
+            <option value="Kode / Lab">Kode / Lab</option>
+            <option value="Referensi">Referensi</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="uploadDesc">Deskripsi Singkat</label>
+          <textarea id="uploadDesc" name="description" rows="2" placeholder="Opsional: isi ringkas materi"></textarea>
+        </div>
+
+        <div class="form-row">
+          <label for="uploadFile">File Materi (maks. 25 MB)</label>
+          <input id="uploadFile" name="file" type="file" required />
+        </div>
+
+        <div id="uploadError" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="uploadModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">Unggah</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AUTH (LOGIN / REGISTER) -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-backdrop" data-close="authModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Masuk Akun</h3>
+        <button class="icon-btn" data-close="authModal">&times;</button>
+      </div>
+      <div class="auth-switch">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Masuk</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Daftar</button>
+      </div>
+      <form id="authForm" class="form">
+        <div id="registerNameRow" class="form-row hidden">
+          <label for="authName">Nama Lengkap</label>
+          <input id="authName" name="name" type="text" placeholder="Nama lengkap" />
+        </div>
+        <div class="form-row">
+          <label for="authUsername">Username</label>
+          <input id="authUsername" name="username" type="text" required placeholder="Contoh: budi" autocomplete="username" />
+        </div>
+        <div class="form-row">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" name="password" type="password" required placeholder="Minimal 6 karakter" autocomplete="current-password" />
+        </div>
+        <div id="authDemoHint" class="hint-text">Akun demo: <code>admin / admin123</code> atau <code>budi / budi123</code></div>
+        <div id="authError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="authModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="authSubmitBtn">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH MATA KULIAH -->
+  <div id="courseModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="courseModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Tambah Mata Kuliah</h3>
+        <button class="icon-btn" data-close="courseModal">&times;</button>
+      </div>
+      <form id="courseForm" class="form">
+        <div class="form-row">
+          <label for="courseCode">Kode (opsional)</label>
+          <input id="courseCode" type="text" placeholder="Contoh: IF305" />
+        </div>
+        <div class="form-row">
+          <label for="courseName">Nama Mata Kuliah</label>
+          <input id="courseName" type="text" required placeholder="Contoh: Keamanan Informasi" />
+        </div>
+        <div id="courseError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="courseModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH TOPIK -->
+  <div id="topicModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="topicModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Tambah Topik</h3>
+        <button class="icon-btn" data-close="topicModal">&times;</button>
+      </div>
+      <form id="topicForm" class="form">
+        <div class="form-row">
+          <label for="topicCourseSelect">Mata Kuliah</label>
+          <select id="topicCourseSelect" required></select>
+        </div>
+        <div class="form-row">
+          <label for="topicNameInput">Nama Topik</label>
+          <input id="topicNameInput" type="text" required placeholder="Contoh: Virtual LAN" />
+        </div>
+        <div id="topicError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="topicModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
